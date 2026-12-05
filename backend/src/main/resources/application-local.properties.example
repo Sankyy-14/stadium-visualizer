@@ -1,0 +1,2 @@
+spring.datasource.username=postgres
+spring.datasource.password=YOUR_PASSWORD_HERE
