@@ -1,2 +1,3 @@
 spring.datasource.username=postgres
 spring.datasource.password=YOUR_PASSWORD_HERE
+app.jwt.secret=PASTE_A_RANDOM_BASE64_SECRET_OF_AT_LEAST_32_BYTES_HERE
