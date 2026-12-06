@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,9 +32,9 @@ public class BookingController {
     private final SeatRepository seatRepository;
 
     public BookingController(BookingRepository bookingRepository,
-            UserRepository userRepository,
-            EventRepository eventRepository,
-            SeatRepository seatRepository) {
+                             UserRepository userRepository,
+                             EventRepository eventRepository,
+                             SeatRepository seatRepository) {
         this.bookingRepository = bookingRepository;
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
@@ -41,10 +42,17 @@ public class BookingController {
     }
 
     @PostMapping
-    public ResponseEntity<Object> createBooking(@RequestBody BookingRequest request) {
-        Optional<User> user = userRepository.findById(request.getUserId());
+    public ResponseEntity<Object> createBooking(@RequestBody BookingRequest request,
+                                                Authentication authentication) {
+        if (request.getEventId() == null || request.getSeatId() == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("eventId and seatId are required");
+        }
+
+        Long userId = (Long) authentication.getPrincipal();
+        Optional<User> user = userRepository.findById(userId);
         if (user.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
         }
 
         Optional<Event> event = eventRepository.findById(request.getEventId());
