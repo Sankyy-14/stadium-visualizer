@@ -9,4 +9,6 @@ import com.stadiumvisualizer.backend.entity.Seat;
 public interface SeatRepository extends JpaRepository<Seat, Long> {
 
     List<Seat> findByVenueId(Long venueId);
+
+    boolean existsByVenueId(Long venueId);
 }
