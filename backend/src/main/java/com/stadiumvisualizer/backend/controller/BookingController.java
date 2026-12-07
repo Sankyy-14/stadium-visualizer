@@ -22,8 +22,11 @@ import com.stadiumvisualizer.backend.repository.EventRepository;
 import com.stadiumvisualizer.backend.repository.SeatRepository;
 import com.stadiumvisualizer.backend.repository.UserRepository;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 @RestController
 @RequestMapping("/bookings")
+@SecurityRequirement(name = "bearerAuth")
 public class BookingController {
 
     private final BookingRepository bookingRepository;
@@ -43,7 +46,7 @@ public class BookingController {
 
     @PostMapping
     public ResponseEntity<Object> createBooking(@RequestBody BookingRequest request,
-                                                Authentication authentication) {
+            Authentication authentication) {
         if (request.getEventId() == null || request.getSeatId() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("eventId and seatId are required");
